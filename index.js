@@ -37,6 +37,7 @@ class LLMWhispererClientException extends Error {
  * @param {Object} [config={}] - The configuration object.
  * @param {string} [config.baseUrl=''] - The base URL for the API.
  * @param {string} [config.apiKey=''] - The API key for authentication.
+ * @param {number} [config.apiTimeout=200] - HTTP request timeout in seconds.
  * @param {string} [config.loggingLevel=''] - The logging level (e.g., 'debug','info', 'warn', 'error').
  * @param {number} [config.maxRetries=4] - Maximum number of retry attempts (0 to disable retries).
  * @param {number} [config.initialDelay=2.0] - Initial delay in seconds before the first retry.
@@ -53,6 +54,7 @@ class LLMWhispererClientV2 {
   constructor({
     baseUrl = "",
     apiKey = "",
+    apiTimeout = 200,
     loggingLevel = "",
     maxRetries = 4,
     initialDelay = 2.0,
@@ -81,6 +83,7 @@ class LLMWhispererClientV2 {
     this.logger.debug(`base_url set to ${this.baseUrl}`);
 
     this.apiKey = apiKey || process.env.LLMWHISPERER_API_KEY || "";
+    this.apiTimeout = apiTimeout;
 
     this.headers = {
       "unstract-key": this.apiKey,
@@ -252,7 +255,7 @@ class LLMWhispererClientV2 {
         url: apiUrl,
         headers: { ...this.headers },
         params,
-        timeout: 200 * 1000,
+        timeout: this.apiTimeout * 1000,
       };
 
       if (!url) {
@@ -440,7 +443,7 @@ class LLMWhispererClientV2 {
       method: "post",
       url: apiUrl,
       headers: myHeaders,
-      timeout: 200 * 1000,
+      timeout: this.apiTimeout * 1000,
       data: data,
       "axios-retry": { retries: 0 },
     };
@@ -537,7 +540,7 @@ class LLMWhispererClientV2 {
       url: apiUrl,
       headers: this.headers,
       params: params,
-      timeout: 200 * 1000,
+      timeout: this.apiTimeout * 1000,
     };
 
     try {
@@ -581,7 +584,7 @@ class LLMWhispererClientV2 {
       url: apiUrl,
       headers: this.headers,
       params: params,
-      timeout: 200 * 1000,
+      timeout: this.apiTimeout * 1000,
     };
 
     try {
@@ -675,6 +678,7 @@ class LLMWhispererClientV2 {
         method: "GET",
         headers: this.headers,
         params: params,
+        timeout: this.apiTimeout * 1000,
       });
 
       if (response.status != 200) {
